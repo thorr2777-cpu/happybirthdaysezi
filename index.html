@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Birthday 🎉</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      background: linear-gradient(to top right, #d1fae5, #ecfdf5);
+      font-family: 'Comic Sans MS', cursive;
+      text-align: center;
+    }
+
+   h1 {
+  color: #065f46; /* deep green (high contrast) */
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+    p {
+      font-size: 24px;
+    }
+
+   .btn {
+  margin: 10px;
+  padding: 12px 24px;
+  font-size: 16px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background-color: #10b981; /* soft green */
+  color: white;
+  transition: 0.2s ease;
+}
+
+   .btn:hover {
+  background-color: #059669; /* slightly darker green */
+  transform: scale(1.05);
+  color: white;
+}
+  </style>
+</head>
+
+<body>
+
+<h1>🎉 Happy Birthday!! 🎂</h1>
+<p> press next </p>
+
+<button class="btn" onclick="go()"> Next </button>
+<button class="btn" onclick="go()"> Next but with enthusiasm</button>
+
+<script>
+function go() {
+  window.location.href = "game.html";
+}
+</script>
+
+</body>
+</html>

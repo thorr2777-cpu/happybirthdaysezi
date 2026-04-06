@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mini Game 🎮</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(to top right, #caffbf, #9bf6ff);
+      font-family: Arial;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    h2 { font-size: 36px; }
+
+    #intro {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 75%;
+      font-size: 22px;
+      line-height: 1.8;
+    }
+
+    #startBtn, #nextBtn {
+      margin-top: 25px;
+      padding: 14px 28px;
+      font-size: 18px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #333;
+      color: white;
+    }
+
+    #score { 
+      display: none; 
+      font-size: 28px;
+      font-weight: bold;
+      transition: 0.1s;
+    }
+
+    #basket {
+      display: none;
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 90px;
+    }
+
+    .item {
+      position: absolute;
+      font-size: 60px;
+    }
+
+    #congrats {
+      display: none;
+      font-size: 28px;
+      width: 70%;
+      margin: auto;
+    }
+
+    #nextBtn { display: none; }
+
+    #message {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 70%;
+      font-size: 24px;
+      line-height: 1.4;
+      color: #064e3b;
+      text-align: center;
+      padding: 30px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    #finalGift {
+      display: none;
+      font-size: 120px;
+      margin-top: 30px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    #finalGift:hover {
+      transform: scale(1.1);
+    }
+
+    .floatingScore {
+      position: absolute;
+      font-size: 35px;
+      font-weight: bold;
+      animation: floatUp 0.8s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(-60px); opacity: 0; }
+    }
+
+    .plus { color: green; }
+    .minus { color: red; }
+
+  </style>
+</head>
+
+<body>
+
+<div id="intro">
+  <h2>Play this game</h2>
+  <p>
+    Catch what you like.<br>
+    Avoid what you don’t.<br><br>
+    Corny but this is all i could think of 👍🏿
+  </p>
+  <button id="startBtn">Start</button>
+</div>
+
+<div id="score">Score: 0</div>
+<div id="basket">🧺</div>
+
+<div id="congrats"></div>
+<button id="nextBtn">continue ➡️</button>
+
+<div id="message">
+  <p>
+    Happy Birthday Sezi😼 <br>
+    I hope you have fun today. God bless. <br>
+    I would've bought you bread, lassi and socks from blinkit but you said you'd block me so this is what you get instead😼 <br>
+   (Don’t cry after this damn I’m so sweet fr) <br>
+    Also, good luck with your exams 😜
+  </p>
+
+  <div id="finalGift">🎁</div>
+</div>
+
+<script>
+let score = 0;
+let gameActive = false;
+let chaosMode = false;
+
+let good = ["🍞","🧦","🐶"];
+let bad = ["🐱","🍚"];
+
+let basket = document.getElementById("basket");
+
+// START
+document.getElementById("startBtn").onclick = function() {
+  document.getElementById("intro").style.display = "none";
+  document.getElementById("score").style.display = "block";
+  basket.style.display = "block";
+  gameActive = true;
+};
+
+// SMOOTH MOVE
+let targetX = window.innerWidth / 2;
+let currentX = targetX;
+
+document.addEventListener("mousemove", e => targetX = e.clientX);
+
+function smoothMove() {
+  currentX += (targetX - currentX) * 0.3;
+  basket.style.left = currentX + "px";
+  requestAnimationFrame(smoothMove);
+}
+smoothMove();
+
+// SCORE EFFECT
+function showFloatingScore(x, y, text, isGood) {
+  let el = document.createElement("div");
+  el.className = "floatingScore " + (isGood ? "plus" : "minus");
+  el.innerText = text;
+  el.style.left = x + "px";
+  el.style.top = y + "px";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 800);
+
+  let s = document.getElementById("score");
+  s.style.transform = "scale(1.3)";
+  setTimeout(() => s.style.transform = "scale(1)", 100);
+}
+
+// GAME
+function createItem() {
+  if (!gameActive) return;
+
+  let item = document.createElement("div");
+  item.classList.add("item");
+
+  // 🔥 CHAOS MODE AFTER 6 POINTS
+  if (score >= 6 && !chaosMode) {
+    chaosMode = true;
+
+    document.getElementById("score").innerText = "LOL";
+
+    setTimeout(() => {
+      endGame();
+    }, 2000);
+  }
+
+  let emoji;
+
+  if (chaosMode) {
+    emoji = bad[Math.floor(Math.random()*bad.length)]; // only bad
+  } else {
+    let isGood = Math.random() < 0.5;
+    emoji = isGood
+      ? good[Math.floor(Math.random()*good.length)]
+      : bad[Math.floor(Math.random()*bad.length)];
+  }
+
+  item.innerHTML = emoji;
+
+  item.style.left = Math.random() * window.innerWidth + "px";
+  item.style.top = "0px";
+
+  document.body.appendChild(item);
+
+  let speed = chaosMode ? 18 : 6;
+
+  let fall = setInterval(() => {
+    let top = parseInt(item.style.top);
+    item.style.top = top + speed + "px";
+
+    let r = item.getBoundingClientRect();
+    let b = basket.getBoundingClientRect();
+
+    if (
+      r.bottom > b.top &&
+      r.left < b.right &&
+      r.right > b.left
+    ) {
+      if (!chaosMode && good.includes(emoji)) {
+        score++;
+        showFloatingScore(r.left, r.top, "+1", true);
+      } else {
+        score = Math.max(0, score - 1);
+        showFloatingScore(r.left, r.top, "-1", false);
+      }
+
+      document.getElementById("score").innerText = "Score: " + score;
+
+      item.remove();
+      clearInterval(fall);
+    }
+
+    if (top > window.innerHeight) {
+      item.remove();
+      clearInterval(fall);
+    }
+
+  }, 15);
+}
+
+setInterval(createItem, 300);
+
+// END
+function endGame() {
+  gameActive = false;
+  document.querySelectorAll(".item").forEach(el => el.remove());
+
+  document.getElementById("congrats").innerText =
+    "lol you failed 💀 but anyway… continue because it’s your birthday";
+
+  document.getElementById("congrats").style.display = "block";
+  document.getElementById("nextBtn").style.display = "inline-block";
+}
+
+// NEXT
+document.getElementById("nextBtn").onclick = function() {
+  document.getElementById("congrats").style.display = "none";
+  this.style.display = "none";
+  document.getElementById("score").style.display = "none";
+  basket.style.display = "none";
+
+  document.getElementById("message").style.display = "block";
+
+  setTimeout(() => {
+    document.getElementById("finalGift").style.display = "block";
+  }, 500);
+};
+
+// FIREWORK GIFT
+document.getElementById("finalGift").onclick = function() {
+
+  let rect = this.getBoundingClientRect();
+
+  let items = ["🍞","🧦","🐶","🍞","🧦"];
+
+  items.forEach(() => {
+
+    let el = document.createElement("div");
+    el.innerText = items[Math.floor(Math.random()*items.length)];
+
+    el.style.position = "absolute";
+    el.style.left = (rect.left + rect.width/2) + "px";
+    el.style.top = (rect.top + rect.height/2) + "px";
+    el.style.fontSize = "60px";
+
+    document.body.appendChild(el);
+
+    let angle = Math.random() * 2 * Math.PI;
+    let velocity = 10 + Math.random() * 8;
+
+    let vx = Math.cos(angle) * velocity;
+    let vy = Math.sin(angle) * velocity;
+
+    let gravity = 0.5;
+    let x = rect.left + rect.width/2;
+    let y = rect.top + rect.height/2;
+
+    function animate() {
+      x += vx;
+      y += vy;
+      vy += gravity;
+
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+
+      if (y < window.innerHeight + 50) {
+        requestAnimationFrame(animate);
+      } else {
+        el.remove();
+      }
+    }
+
+    animate();
+  });
+
+};
+</script>
+
+</body>
+</html>
